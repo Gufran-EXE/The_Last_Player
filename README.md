@@ -8,7 +8,7 @@ The thirteenth player, PLAYER_13, should not exist.
 
 > THE LAST PLAYER is a work of fiction. Nothing here accesses your device. No camera, no microphone, no files, no location, no network. Every "server", "player" and "message" is scripted inside the game.
 
-**Play online:** https://gufran-exe.github.io/The_Last_Player/
+**Play online:** https://the-last-player-silk.vercel.app/
 
 Kiroween 2026 entry (Costume Contest). The submission write-up, including how Kiro was used, is in [SUBMISSION.md](SUBMISSION.md). Licensed under [MIT](LICENSE).
 

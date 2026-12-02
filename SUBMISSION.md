@@ -5,7 +5,7 @@
 **Category:** Costume Contest (a haunting, polished user interface)
 
 **Repository:** https://github.com/Gufran-EXE/The_Last_Player
-**Play it:** https://gufran-exe.github.io/The_Last_Player/ (desktop browser, keyboard and mouse)
+**Play it:** https://the-last-player-silk.vercel.app/ (desktop browser, keyboard and mouse)
 
 ---
 
