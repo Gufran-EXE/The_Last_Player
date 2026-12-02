@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Run unit tests when the agent finishes",
+      "trigger": "Stop",
+      "description": "Keeps the agent working if the unit tests fail at the end of a turn.",
+      "action": {
+        "type": "command",
+        "command": "npm test --silent > /dev/null 2>&1 || { echo \"Unit tests are failing. Run npm test and fix them before finishing.\" >&2; exit 1; }",
+        "timeout": 180
+      }
+    }
+  ]
+}

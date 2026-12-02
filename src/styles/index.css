@@ -1,0 +1,849 @@
+@import 'tailwindcss';
+
+/* Design tokens: see .kiro/steering/design.md section 1. */
+@theme {
+  --color-void: #050605;
+  --color-charcoal: #0e100e;
+  --color-soot: #171a17;
+  --color-ash: #262a26;
+  --color-grey: #6b706a;
+  --color-fog: #9aa096;
+  --color-bone: #d6d3c4;
+  --color-term: #5fae6e;
+  --color-term-dim: #2f5c3a;
+  --color-term-hot: #8fd69a;
+  --color-blood: #8a1018;
+  --color-blood-hot: #c01a26;
+  --color-amber: #b88a2a;
+  /* Dirty grey interface plastic. */
+  --color-dirt: #2a2c28;
+  --color-dirt-hi: #4a4c43;
+
+  --font-term: 'VT323', 'Share Tech Mono', 'Courier New', ui-monospace, monospace;
+  --font-title: 'Cormorant SC', 'Times New Roman', serif;
+  --font-ui: var(--font-term);
+}
+
+:root {
+  --ui-scale: 1;
+}
+
+html {
+  background: var(--color-void);
+  color: var(--color-bone);
+  font-family: var(--font-term);
+  font-size: calc(18px * var(--ui-scale));
+  -webkit-font-smoothing: none;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  overflow: hidden;
+  background: var(--color-void);
+}
+
+::selection {
+  background: var(--color-term);
+  color: var(--color-void);
+}
+
+/* Visible keyboard focus: inverted block. */
+:focus-visible {
+  outline: 2px solid var(--color-term-hot);
+  outline-offset: 2px;
+}
+
+.pixelated {
+  image-rendering: pixelated;
+}
+
+.text-glow {
+  text-shadow: 0 0 4px var(--color-term-dim);
+}
+
+/* ---- CRT overlay layers (components/horror/CrtOverlay.tsx) ---- */
+.crt-vignette {
+  background: radial-gradient(ellipse at center, transparent 55%, var(--color-void) 100%);
+  opacity: 0.55;
+}
+
+.crt-scanlines {
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.25) 0,
+    rgba(0, 0, 0, 0.25) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}
+
+.crt-grain {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='128' height='128'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='0.5'/></svg>");
+  mix-blend-mode: overlay;
+  opacity: 0.08;
+  animation: crt-grain-shift 0.5s steps(6) infinite;
+}
+
+.crt-flicker {
+  background: var(--color-void);
+  opacity: 0;
+  animation: crt-flicker 7s infinite;
+}
+
+@keyframes crt-grain-shift {
+  0% { background-position: 0 0; }
+  20% { background-position: -23px 41px; }
+  40% { background-position: 57px -12px; }
+  60% { background-position: -38px -60px; }
+  80% { background-position: 19px 33px; }
+  100% { background-position: 0 0; }
+}
+
+/* Low-contrast dips only. Never a bright flash (safety.md). */
+@keyframes crt-flicker {
+  0%, 92%, 100% { opacity: 0; }
+  93% { opacity: 0.04; }
+  94% { opacity: 0; }
+  96% { opacity: 0.12; }
+  97% { opacity: 0.02; }
+}
+
+/* Slow, very faint roll band crossing the screen (design.md section 3). */
+.crt-roll {
+  top: 0;
+  height: 120px;
+  background: linear-gradient(to bottom, transparent, rgba(143, 214, 154, 0.035), transparent);
+  animation: crt-roll 9s linear infinite;
+}
+
+@keyframes crt-roll {
+  from { transform: translateY(-140px); }
+  to { transform: translateY(110vh); }
+}
+
+/* Reduced motion / reduced flashing: drop all animated overlay effects. */
+[data-reduce-motion='true'] .crt-grain,
+[data-reduce-motion='true'] .crt-flicker,
+[data-reduce-flashing='true'] .crt-flicker {
+  animation: none;
+  opacity: 0;
+}
+
+[data-reduce-motion='true'] .crt-roll {
+  animation: none;
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crt-grain,
+  .crt-flicker,
+  .crt-roll {
+    animation: none;
+  }
+}
+
+/* ---- Opening cinematic (components/launcher/BootSequence.tsx) ---- */
+.text-glow-green {
+  text-shadow:
+    0 0 2px rgba(143, 214, 154, 0.55),
+    0 0 8px rgba(95, 174, 110, 0.55),
+    0 0 22px rgba(95, 174, 110, 0.25);
+}
+
+.text-glow-red {
+  text-shadow:
+    0 0 2px rgba(192, 26, 38, 0.6),
+    0 0 10px rgba(138, 16, 24, 0.6),
+    0 0 26px rgba(138, 16, 24, 0.3);
+}
+
+/* The "glass" of the monitor: rounded, dark at the edges. */
+.boot-screen {
+  border-radius: 3% / 5%;
+  box-shadow: inset 0 0 90px 20px rgba(0, 0, 0, 0.85);
+  animation: boot-flicker 6.1s linear infinite;
+}
+
+/* Brightness wobble of an old monitor. Small, irregular, never a bright flash. */
+@keyframes boot-flicker {
+  0%, 100% { filter: brightness(1); }
+  7% { filter: brightness(0.97); }
+  8% { filter: brightness(1.01); }
+  31% { filter: brightness(0.96); }
+  32% { filter: brightness(1); }
+  58% { filter: brightness(0.98); }
+  71% { filter: brightness(0.94); }
+  72% { filter: brightness(0.99); }
+  90% { filter: brightness(1.02); }
+}
+
+/* Very subtle camera shake: about one pixel. */
+.boot-shake {
+  animation:
+    boot-flicker 6.1s linear infinite,
+    boot-shake 1.3s steps(1) infinite;
+}
+
+@keyframes boot-shake {
+  0% { transform: translate(0, 0); }
+  14% { transform: translate(0.6px, -0.4px); }
+  29% { transform: translate(-0.5px, 0.3px); }
+  43% { transform: translate(0.3px, 0.6px); }
+  57% { transform: translate(-0.6px, -0.2px); }
+  71% { transform: translate(0.2px, -0.5px); }
+  86% { transform: translate(-0.3px, 0.4px); }
+}
+
+/* The freeze: everything animated on the stage stops dead. */
+.boot-frozen,
+.boot-frozen * {
+  animation-play-state: paused !important;
+}
+
+.boot-glow {
+  transition: opacity 0.4s linear;
+}
+
+.boot-row {
+  transition: opacity 0.6s linear;
+}
+
+[data-phase='warning'] .boot-row {
+  opacity: 0.5;
+}
+
+.boot-skip {
+  opacity: 0.7;
+  animation: boot-skip-in 1s linear 1.2s both;
+}
+
+@keyframes boot-skip-in {
+  from { opacity: 0; }
+  to { opacity: 0.7; }
+}
+
+/* Analog static: green speckle jumping in steps. */
+.static-noise {
+  mix-blend-mode: screen;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='s'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='1' stitchTiles='stitch'/><feColorMatrix type='matrix' values='0 0 0 0 0.37  0 0 0 0 0.68  0 0 0 0 0.43  2.6 0 0 0 -1'/></filter><rect width='100%' height='100%' filter='url(%23s)'/></svg>");
+  background-size: 160px 160px;
+  image-rendering: pixelated;
+}
+
+.static-noise-animated {
+  animation: static-jump 0.4s steps(5) infinite;
+}
+
+@keyframes static-jump {
+  0% { background-position: 0 0; }
+  20% { background-position: -71px 38px; }
+  40% { background-position: 23px -97px; }
+  60% { background-position: -112px -41px; }
+  80% { background-position: 64px 83px; }
+  100% { background-position: 0 0; }
+}
+
+[data-reduce-motion='true'] .boot-screen,
+[data-reduce-motion='true'] .boot-shake,
+[data-reduce-flashing='true'] .boot-screen,
+[data-reduce-flashing='true'] .boot-shake {
+  animation: none;
+}
+
+[data-reduce-motion='true'] .boot-skip,
+[data-reduce-flashing='true'] .boot-skip {
+  animation: none;
+}
+
+[data-reduce-motion='true'] .static-noise-animated,
+[data-reduce-flashing='true'] .static-noise-animated {
+  animation: none;
+}
+
+/* ---- Launcher (components/launcher/*) ---- */
+
+/* Main list: a row inverts on hover/focus, the label nudges once, a caret appears. */
+.menu-item {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  margin-block: 0.1rem;
+  padding: 0.1rem 1.5rem 0.1rem 0.5rem;
+  font-size: 1.75rem;
+  letter-spacing: 0.22em;
+  text-align: left;
+  text-transform: uppercase;
+  color: var(--color-term);
+  text-shadow: 0 0 6px rgba(95, 174, 110, 0.35);
+}
+
+@media (min-width: 640px) {
+  .menu-item {
+    font-size: 2.1rem;
+  }
+}
+
+.menu-item::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--color-term);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 140ms steps(5);
+}
+
+.menu-item:hover,
+.menu-item:focus-visible {
+  outline: none;
+  color: var(--color-void);
+  text-shadow: 1px 0 rgba(138, 16, 24, 0.85);
+}
+
+.menu-item:hover::before,
+.menu-item:focus-visible::before {
+  transform: scaleX(1);
+}
+
+.menu-item:active {
+  transform: translateY(1px);
+}
+
+.menu-caret {
+  width: 1ch;
+  opacity: 0;
+}
+
+.menu-item:hover .menu-caret,
+.menu-item:focus-visible .menu-caret {
+  opacity: 1;
+}
+
+.menu-item:hover .menu-label,
+.menu-item:focus-visible .menu-label {
+  animation: menu-nudge 160ms steps(2) forwards;
+}
+
+@keyframes menu-nudge {
+  0% { transform: translateX(0); }
+  50% { transform: translateX(6px); }
+  100% { transform: translateX(3px); }
+}
+
+.menu-item-danger {
+  color: var(--color-grey);
+  text-shadow: none;
+}
+
+.menu-item-danger::before {
+  background: var(--color-blood);
+}
+
+.menu-item-danger:hover,
+.menu-item-danger:focus-visible {
+  color: var(--color-bone);
+  text-shadow: none;
+}
+
+/* Dirty plastic: faint grime over grey panels. */
+.grime {
+  position: relative;
+}
+
+.grime::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='128' height='128'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='0.5'/></svg>");
+  mix-blend-mode: multiply;
+  opacity: 0.18;
+}
+
+/* Server rows appear one after another, like a slow query. */
+.launcher-reveal {
+  animation: launcher-reveal 0.5s steps(4) both;
+}
+
+@keyframes launcher-reveal {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Slow blink of the dead-server light (under 1 Hz, low contrast dip). */
+.status-dead {
+  animation: status-blink 1.8s steps(1) infinite;
+}
+
+@keyframes status-blink {
+  0%, 60% { opacity: 1; }
+  61%, 100% { opacity: 0.3; }
+}
+
+/* Drifting fog. */
+.launcher-fog {
+  background:
+    radial-gradient(ellipse at 30% 50%, rgba(80, 110, 86, 0.16), transparent 60%),
+    radial-gradient(ellipse at 75% 40%, rgba(60, 90, 70, 0.12), transparent 55%);
+}
+
+.launcher-fog-2 {
+  background: radial-gradient(ellipse at 60% 60%, rgba(70, 100, 80, 0.12), transparent 60%);
+}
+
+.launcher-fog-drift {
+  animation: fog-drift 70s linear infinite alternate;
+}
+
+.launcher-fog-drift-rev {
+  animation: fog-drift 90s linear infinite alternate-reverse;
+}
+
+@keyframes fog-drift {
+  from { transform: translateX(-6%); }
+  to { transform: translateX(6%); }
+}
+
+/* The same small brightness wobble as the boot screen. */
+.crt-wobble {
+  animation: boot-flicker 6.1s linear infinite;
+}
+
+/* Segmented slider (components/ui/RetroSlider.tsx). `--pct` is set inline. */
+.retro-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 1.4rem;
+  background: transparent;
+  cursor: pointer;
+}
+
+.retro-range::-webkit-slider-runnable-track {
+  height: 0.9rem;
+  border: 1px solid var(--color-void);
+  background:
+    repeating-linear-gradient(to right, transparent 0 7px, rgba(0, 0, 0, 0.85) 7px 9px),
+    linear-gradient(to right, var(--color-term) var(--pct), var(--color-soot) var(--pct));
+  box-shadow: inset 0 0 0 1px var(--color-ash);
+}
+
+.retro-range::-moz-range-track {
+  height: 0.9rem;
+  border: 1px solid var(--color-void);
+  background:
+    repeating-linear-gradient(to right, transparent 0 7px, rgba(0, 0, 0, 0.85) 7px 9px),
+    linear-gradient(to right, var(--color-term) var(--pct), var(--color-soot) var(--pct));
+  box-shadow: inset 0 0 0 1px var(--color-ash);
+}
+
+.retro-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 0.6rem;
+  height: 1.4rem;
+  margin-top: -0.25rem;
+  border: 1px solid var(--color-void);
+  border-radius: 0;
+  background: var(--color-bone);
+}
+
+.retro-range::-moz-range-thumb {
+  width: 0.6rem;
+  height: 1.4rem;
+  border: 1px solid var(--color-void);
+  border-radius: 0;
+  background: var(--color-bone);
+}
+
+.retro-range:focus-visible {
+  outline: 2px solid var(--color-term-hot);
+  outline-offset: 3px;
+}
+
+[data-reduce-motion='true'] .menu-item::before {
+  transition: none;
+}
+
+[data-reduce-motion='true'] .menu-item:hover .menu-label,
+[data-reduce-motion='true'] .menu-item:focus-visible .menu-label {
+  animation: none;
+}
+
+[data-reduce-motion='true'] .launcher-fog-drift,
+[data-reduce-motion='true'] .launcher-fog-drift-rev,
+[data-reduce-motion='true'] .crt-wobble,
+[data-reduce-motion='true'] .launcher-reveal,
+[data-reduce-flashing='true'] .crt-wobble,
+[data-reduce-flashing='true'] .status-dead,
+[data-reduce-motion='true'] .status-dead {
+  animation: none;
+}
+
+/* ---- Lobby (components/lobby/*) ---- */
+
+/* Dark CRT panel: inner glow and fine scanlines. */
+.crt-panel {
+  background: linear-gradient(rgba(14, 16, 14, 0.92), rgba(8, 10, 8, 0.95));
+  border: 1px solid rgba(47, 92, 58, 0.6);
+  box-shadow:
+    inset 0 0 30px rgba(0, 0, 0, 0.85),
+    0 0 12px rgba(47, 92, 58, 0.12);
+}
+
+.crt-panel::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.22) 0 1px, transparent 1px 3px);
+}
+
+/* A failing tube: mostly steady, with brief low dips. Never a bright flash. */
+.text-flicker {
+  animation: text-flicker 7s linear infinite;
+}
+
+@keyframes text-flicker {
+  0%, 100% { opacity: 1; }
+  41% { opacity: 1; }
+  42% { opacity: 0.8; }
+  43% { opacity: 1; }
+  77% { opacity: 1; }
+  77.5% { opacity: 0.65; }
+  78.5% { opacity: 0.95; }
+  79% { opacity: 1; }
+}
+
+/* Slot cards. */
+.slot-card {
+  min-width: 0;
+  cursor: pointer;
+  background: rgba(14, 16, 14, 0.85);
+  border: 1px solid rgba(47, 92, 58, 0.45);
+}
+
+.slot-card-empty {
+  border-style: dashed;
+}
+
+.slot-card:hover {
+  border-color: var(--color-term);
+  background: rgba(47, 92, 58, 0.18);
+}
+
+.slot-card:focus-visible {
+  outline: 2px solid var(--color-term-hot);
+  outline-offset: 2px;
+}
+
+.slot-card-selected {
+  border-color: var(--color-term-hot);
+  background: rgba(47, 92, 58, 0.28);
+  box-shadow:
+    inset 0 0 0 1px var(--color-term-hot),
+    0 0 10px rgba(95, 174, 110, 0.25);
+}
+
+/* Server indicators. Slow, uneven, and never faster than once a second. */
+.led-pulse {
+  animation: led-pulse 1.4s steps(1) infinite;
+}
+
+.led-slow {
+  animation: led-pulse 3.2s steps(1) infinite;
+}
+
+@keyframes led-pulse {
+  0%, 55% { opacity: 1; }
+  56%, 100% { opacity: 0.35; }
+}
+
+.blink-a {
+  animation: blink-a 2.3s steps(1) infinite;
+}
+
+.blink-b {
+  animation: blink-a 3.1s steps(1) infinite 0.7s;
+}
+
+@keyframes blink-a {
+  0%, 14% { opacity: 1; }
+  15%, 30% { opacity: 0.2; }
+  31%, 62% { opacity: 1; }
+  63%, 71% { opacity: 0.2; }
+  72%, 100% { opacity: 1; }
+}
+
+.signal-flicker {
+  animation: signal-flicker 5.3s steps(1) infinite;
+}
+
+@keyframes signal-flicker {
+  0%, 82% { opacity: 1; }
+  83%, 86% { opacity: 0.35; }
+  87%, 100% { opacity: 1; }
+}
+
+/* A new log line lights up once, then settles. */
+.notice-new {
+  animation: notice-in 0.6s steps(3) both;
+}
+
+@keyframes notice-in {
+  from { background: rgba(95, 174, 110, 0.22); }
+  to { background: transparent; }
+}
+
+/* Old avatar models drift out of sync now and then: one tiny jump in a long quiet cycle. */
+.avatar-lag {
+  animation: avatar-lag 17s steps(1) infinite;
+}
+
+@keyframes avatar-lag {
+  0%, 95% { transform: translate(0, 0); }
+  95.5% { transform: translate(1px, 0); }
+  96% { transform: translate(-1px, 1px); }
+  96.5% { transform: translate(0, 0); }
+  100% { transform: translate(0, 0); }
+}
+
+/* Brief tracking error across the header. */
+.lobby-tear {
+  transform: translateX(3px) skewX(-1.5deg);
+}
+
+[data-reduce-motion='true'] .avatar-lag,
+[data-reduce-motion='true'] .notice-new,
+[data-reduce-motion='true'] .lobby-tear,
+[data-reduce-motion='true'] .signal-flicker,
+[data-reduce-flashing='true'] .text-flicker,
+[data-reduce-flashing='true'] .signal-flicker,
+[data-reduce-flashing='true'] .blink-a,
+[data-reduce-flashing='true'] .blink-b,
+[data-reduce-flashing='true'] .led-pulse,
+[data-reduce-flashing='true'] .led-slow,
+[data-reduce-flashing='true'] .notice-new,
+[data-reduce-motion='true'] .text-flicker,
+[data-reduce-motion='true'] .blink-a,
+[data-reduce-motion='true'] .blink-b,
+[data-reduce-motion='true'] .led-pulse,
+[data-reduce-motion='true'] .led-slow {
+  animation: none;
+  transform: none;
+}
+
+/* ---- PLAYER_13 arrival (components/lobby/*, hooks/useArrivalEvent.ts) ---- */
+
+/* The room goes quiet: everything dims slowly while the sound fades. */
+.lobby-stage {
+  transition: filter 4s linear, opacity 1.2s linear;
+}
+
+.lobby-hush .lobby-stage {
+  filter: brightness(0.82) saturate(0.85);
+}
+
+/* The freeze: nothing moves, colour drains, contrast hardens. Held for about two seconds. */
+.lobby-frozen .lobby-stage {
+  transition: none;
+  filter: grayscale(0.55) contrast(1.15) brightness(0.9);
+}
+
+/* Reduced flashing: a slow dim instead of the hard freeze. */
+.lobby-dim .lobby-stage {
+  opacity: 0.55;
+}
+
+/* Slot 13. Dashed crimson while it connects, solid once it is there. */
+.slot-card-13 {
+  border-color: rgba(192, 26, 38, 0.65);
+  background: rgba(5, 6, 5, 0.95);
+}
+
+.slot-card-13:hover {
+  border-color: var(--color-blood-hot);
+  background: rgba(138, 16, 24, 0.14);
+}
+
+.slot-card-13.slot-card-selected {
+  border-color: var(--color-blood-hot);
+  background: rgba(138, 16, 24, 0.18);
+  box-shadow:
+    inset 0 0 0 1px var(--color-blood-hot),
+    0 0 12px rgba(138, 16, 24, 0.3);
+}
+
+.slot-card-incoming {
+  animation: slot-arrive 1.2s steps(4) both;
+}
+
+@keyframes slot-arrive {
+  0% { opacity: 0; }
+  25% { opacity: 0.6; }
+  50% { opacity: 0.25; }
+  100% { opacity: 1; }
+}
+
+/* Its avatar skips a frame more often than the others, and never quite holds still. */
+.avatar-13 {
+  animation: avatar-13 9.7s steps(1) infinite;
+}
+
+@keyframes avatar-13 {
+  0%, 88% { transform: translate(0, 0); }
+  88.5% { transform: translate(-1px, 0); }
+  89% { transform: translate(1px, -1px); }
+  89.5% { transform: translate(0, 0); }
+  96% { transform: translate(0, 0); }
+  96.3% { transform: translate(1px, 0); }
+  96.6%, 100% { transform: translate(0, 0); }
+}
+
+/* The 13 in "13/12". A slow, dim pulse. */
+.count-over {
+  animation: count-over 2.4s steps(1) infinite;
+}
+
+@keyframes count-over {
+  0%, 70% { opacity: 1; }
+  71%, 100% { opacity: 0.7; }
+}
+
+/* The announcement window arrives with a two-frame jitter (design.md section 4), never a scale-pop. */
+.join-banner {
+  animation: join-jitter 120ms steps(2) both;
+}
+
+@keyframes join-jitter {
+  0% { transform: translate(3px, 0); opacity: 0; }
+  50% { transform: translate(-2px, 1px); opacity: 1; }
+  100% { transform: translate(0, 0); opacity: 1; }
+}
+
+/* PLAYER_13's chat lines sit on void, as design.md asks. */
+.notice-13 {
+  background: rgba(5, 6, 5, 0.9);
+}
+
+/* The kick progress bar crawls, then stops for good. */
+.kick-bar {
+  width: 0;
+  animation: kick-bar 1.8s steps(12) forwards;
+}
+
+.kick-bar-stuck {
+  width: 72%;
+  background: var(--color-blood-hot);
+}
+
+@keyframes kick-bar {
+  from { width: 0; }
+  to { width: 72%; }
+}
+
+[data-reduce-motion='true'] .slot-card-incoming,
+[data-reduce-motion='true'] .avatar-13,
+[data-reduce-motion='true'] .join-banner,
+[data-reduce-flashing='true'] .slot-card-incoming,
+[data-reduce-flashing='true'] .count-over,
+[data-reduce-motion='true'] .count-over {
+  animation: none;
+}
+
+[data-reduce-motion='true'] .kick-bar {
+  animation: none;
+  width: 72%;
+}
+
+[data-reduce-motion='true'] .lobby-stage {
+  transition: opacity 1.2s linear;
+}
+
+/* ---- In-game (components/game/*) ---- */
+
+/* Interaction ring: a 5 px ring with four ticks (design.md section 5). */
+.crosshair-ring {
+  position: relative;
+}
+
+.crosshair-ring::before,
+.crosshair-ring::after {
+  content: '';
+  position: absolute;
+  background: rgba(214, 211, 196, 0.7);
+}
+
+.crosshair-ring::before {
+  left: 50%;
+  top: -5px;
+  width: 1px;
+  height: calc(100% + 10px);
+  transform: translateX(-50%);
+  background: linear-gradient(to bottom, rgba(214, 211, 196, 0.7) 3px, transparent 3px, transparent calc(100% - 3px), rgba(214, 211, 196, 0.7) calc(100% - 3px));
+}
+
+.crosshair-ring::after {
+  top: 50%;
+  left: -5px;
+  height: 1px;
+  width: calc(100% + 10px);
+  transform: translateY(-50%);
+  background: linear-gradient(to right, rgba(214, 211, 196, 0.7) 3px, transparent 3px, transparent calc(100% - 3px), rgba(214, 211, 196, 0.7) calc(100% - 3px));
+}
+
+/* Act card: hold on black, then fade through to the world (fadeDark, 1.2 s out). */
+.act-card {
+  animation: act-card 4.2s linear forwards;
+}
+
+@keyframes act-card {
+  0%, 60% { opacity: 1; }
+  100% { opacity: 0; visibility: hidden; }
+}
+
+/* Caught: a hard cut to black and static, then recover. Dark, never a bright flash. */
+.caught-cut {
+  animation: caught-cut 1.8s steps(8) forwards;
+}
+
+@keyframes caught-cut {
+  0%, 70% { opacity: 1; }
+  100% { opacity: 0; visibility: hidden; }
+}
+
+.caught-fade {
+  animation: caught-fade 2s linear forwards;
+}
+
+@keyframes caught-fade {
+  0%, 50% { opacity: 1; }
+  100% { opacity: 0; visibility: hidden; }
+}
+
+/* Ending cards type themselves in from dark. */
+.ending-card {
+  animation: ending-card 1.2s linear both;
+}
+
+@keyframes ending-card {
+  from { opacity: 0; letter-spacing: 0.5em; }
+  to { opacity: 1; }
+}
+
+[data-reduce-motion='true'] .act-card {
+  animation-duration: 2.5s;
+}
+
+[data-reduce-motion='true'] .caught-cut {
+  animation: caught-fade 2s linear forwards;
+}

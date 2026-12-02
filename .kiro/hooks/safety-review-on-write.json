@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Safety review on code edits",
+      "trigger": "PostToolUse",
+      "description": "After each code edit, re-checks the change against the safety steering checklist.",
+      "matcher": "fs_write|str_replace",
+      "action": {
+        "type": "agent",
+        "prompt": "You just edited a file. Check the change against .kiro/steering/safety.md section 6: no camera, microphone, file system, location, network or native dialog APIs; no real date, time or device data in the fiction; Esc still reaches the pause menu; effects respect Reduce Motion, Reduce Flashing and the 3-flashes-per-second cap. If anything fails, fix it before continuing."
+      }
+    }
+  ]
+}
