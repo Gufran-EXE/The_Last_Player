@@ -166,7 +166,10 @@ export class AudioManager {
     const src = this.resolveSource(def)
     const howl = new Howl({
       src: [src],
-      format: ['wav', 'ogg', 'mp3'],
+      // Synthesized sounds are blob URLs with no extension, so tell Howler they are WAV.
+      // Real files are detected from their extension.
+      ...(def.url ? {} : { format: ['wav'] }),
+      html5: def.stream ?? false,
       loop: def.loop ?? false,
       volume: this.effectiveVolume(def),
       preload: true,

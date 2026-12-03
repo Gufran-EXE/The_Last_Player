@@ -111,12 +111,13 @@ function GameSession() {
     applyEffects(ZONES[zone].onEnter)
   }, [zone])
 
-  // Zone ambience.
+  // Music. Keyed on the track, not the zone: every act uses the same loop, so it keeps playing
+  // through act changes instead of restarting. It starts with the match and stops when you leave.
+  const music = ZONES[zone].ambience
   useEffect(() => {
-    const id = ZONES[zone].ambience
-    audioManager.play(id, { fadeInMs: 2500 })
-    return () => audioManager.stop(id, 800)
-  }, [zone])
+    audioManager.play(music, { fadeInMs: 3000 })
+    return () => audioManager.stop(music, 1200)
+  }, [music])
 
   // Windows free the mouse.
   useEffect(() => {

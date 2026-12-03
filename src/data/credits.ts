@@ -30,5 +30,6 @@ export const CREDITS: readonly CreditSection[] = [
     lines: ['React . Three.js . React Three Fiber', 'Howler.js . Framer Motion . Zustand . Tailwind CSS'],
   },
   { heading: 'TYPE', lines: ['VT323 . Cormorant SC', '(SIL Open Font License)'] },
+  { heading: 'MUSIC', lines: ['"Haunted House Ambience" by placidplace', '(Pixabay Content License)'] },
   { heading: 'SPECIAL THANKS', lines: ['Everyone who kept a seat.'] },
 ]

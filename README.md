@@ -60,7 +60,7 @@ There's also a content warning before anything plays.
 ## How it is built
 
 - **Stack.** Vite, React, TypeScript (strict), Tailwind CSS, Framer Motion, Zustand, Three.js, React Three Fiber and Howler.js. There's no backend.
-- **No assets.** Every sound is synthesized at launch, and every 3D model is built from code.
+- **Almost no assets.** Every sound effect is synthesized at launch and every 3D model is built from code. The one exception is the in-game music loop: "Haunted House Ambience" by placidplace, from Pixabay, used under the Pixabay Content License.
 - **Story as data.** The story lives in `src/data/`: clues, chat scripts, puzzles, zones and endings.
 - **Pure game logic.** The rules are plain TypeScript functions, so they're unit-tested without rendering. That covers the enemy state machine, perception, pathfinding, pacing, puzzle validators and the ending resolver.
 - **Spec-driven.** The design came from Kiro steering files and a spec in `.kiro/`.

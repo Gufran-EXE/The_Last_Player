@@ -4,6 +4,7 @@ import { AudioManager } from '@/audio/AudioManager'
 import { SOUNDS, type SoundId } from '@/audio/sounds'
 import { SAMPLE_RATE } from '@/audio/synth'
 import { encodeWav } from '@/audio/wav'
+import { ZONE_LIST } from '@/data/zones'
 import { gameEvents } from '@/game/events/EventManager'
 
 // The mocked Howl exposes a static `instances` list (see src/tests/mocks/howler.ts).
@@ -18,12 +19,22 @@ beforeEach(() => {
 describe('synthesized sounds', () => {
   it('stay at or below the peak ceiling', () => {
     for (const def of Object.values(SOUNDS)) {
-      const samples = def.synth?.() ?? new Float32Array()
+      if (!def.synth) continue // authored files are checked below
+      const samples = def.synth()
       const peak = samples.reduce((max, v) => Math.max(max, Math.abs(v)), 0)
       expect(peak).toBeGreaterThan(0)
       // Float32 rounding can land a hair above 0.4.
       expect(peak).toBeLessThanOrEqual(0.4 + 1e-6)
     }
+  })
+
+  it('streams the in-game music as a quiet loop on the music bus, the same track in all three acts', () => {
+    const music = SOUNDS['music.game']
+    expect(music).toMatchObject({ bus: 'ambience', loop: true, stream: true })
+    expect(music.url).toMatch(/haunted-house-ambience.*\.mp3$/)
+    // Streamed audio bypasses the limiter: 0.5 gain keeps it at or under -6 dBFS (safety.md).
+    expect(20 * Math.log10(music.volume)).toBeLessThanOrEqual(-6 + 1e-9)
+    expect(new Set(ZONE_LIST.map((z) => z.ambience))).toEqual(new Set(['music.game']))
   })
 
   it('starts the cinematic swells softly (at least a 15 ms attack, no hard click)', () => {

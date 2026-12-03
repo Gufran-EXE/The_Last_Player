@@ -165,7 +165,7 @@ export const HOLLOW: ZoneDef = {
     [10, 22],
     [-14, 20],
   ],
-  ambience: 'amb.hollow',
+  ambience: 'music.game',
   onEnter: [{ t: 'chat', id: 'a1_hello' }],
   objectives: [
     { until: 'clue_c_ward_email', text: 'FIND OUT WHAT HAPPENED ON THE ACCESS ROAD' },

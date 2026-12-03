@@ -164,7 +164,7 @@ export const UNDERLEVEL: ZoneDef = {
     [-12, 12],
     [13, 5],
   ],
-  ambience: 'amb.underlevel',
+  ambience: 'music.game',
   onEnter: [{ t: 'chat', id: 'a3_enter' }],
   objectives: [
     { until: 'loop_broken', text: 'THE CORRIDOR LOOPS. FIND OUT WHY' },

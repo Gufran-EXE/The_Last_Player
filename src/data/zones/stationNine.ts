@@ -222,7 +222,7 @@ export const STATION_NINE: ZoneDef = {
     [12.5, 12],
     [5, -4],
   ],
-  ambience: 'amb.station',
+  ambience: 'music.game',
   onEnter: [{ t: 'chat', id: 'a2_enter' }],
   objectives: [
     { until: 'clue_c_okafor_log', text: 'SEARCH THE STUDIO OFFICES' },

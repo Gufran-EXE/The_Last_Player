@@ -1,12 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { sceneManager } from '@/app/SceneManager'
-import { audioManager } from '@/audio/AudioManager'
 import { CrtDistortionFilter } from '@/components/horror/CrtDistortionFilter'
 import { Button, FictionFooter, Modal } from '@/components/ui'
 import { SettingsPanel } from '@/features/settings/SettingsPanel'
 import { getSaveSummary } from '@/game/systems/saveSummary'
-import { useGameEvent } from '@/hooks/useGameEvent'
 import { CLIENT_VERSION, COPYRIGHT, SERVER_NAME, STUDIO_NAME } from '@/narrative'
 import { useGameStore } from '@/store/gameStore'
 import { startNewRun } from '@/store/progress'
@@ -48,15 +46,7 @@ export function MainMenu() {
   const animated = !reduceMotion && !reduceFlashing
   const distort = !reduceMotion && quality !== 'low'
 
-  // Quiet room tone under the menu (follows the music volume setting). If audio is still locked,
-  // it starts the moment the player's first click unlocks it.
-  const [audioReady, setAudioReady] = useState(() => audioManager.isUnlocked)
-  useGameEvent('audio:unlocked', () => setAudioReady(true))
-  useEffect(() => {
-    if (exited || !audioReady) return
-    audioManager.play('amb.hum', { volume: 0.55, fadeInMs: 1500 })
-    return () => audioManager.stop('amb.hum', 300)
-  }, [exited, audioReady])
+  // The menu is silent. Music starts only when the match does (components/game/GameScreen.tsx).
 
   // Put keyboard focus on the main action when the launcher appears or after reconnecting.
   useEffect(() => {

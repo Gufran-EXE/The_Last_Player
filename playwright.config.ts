@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test'
 
-const PORT = 5173
+// Set E2E_PORT if 5173 is taken by another project's dev server (it would be reused by mistake).
+const PORT = Number(process.env['E2E_PORT'] ?? 5173)
 
 export default defineConfig({
   testDir: './e2e',
